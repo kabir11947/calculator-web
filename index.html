@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ماشین حساب</title>
+    <style>
+        body { font-family: Arial, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background: #f0f0f0; margin: 0; }
+        .calc { width: 320px; background: #fff; padding: 20px; border-radius: 20px; box-shadow: 0 5px 20px rgba(0,0,0,0.2); }
+        #display { width: 100%; height: 60px; font-size: 2rem; text-align: right; padding: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 10px; margin-bottom: 15px; background: #f9f9f9; }
+        .buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        button { height: 70px; font-size: 1.5rem; border: none; border-radius: 10px; background: #e0e0e0; cursor: pointer; transition: 0.2s; }
+        button:hover { background: #d0d0d0; }
+        .operator { background: #f0a500; color: white; }
+        .operator:hover { background: #d4900a; }
+        .equal { background: #4caf50; color: white; }
+        .equal:hover { background: #3e8e41; }
+        .clear { background: #f44336; color: white; }
+        .clear:hover { background: #d32f2f; }
+        .backspace { background: #ffa500; color: white; }
+        .backspace:hover { background: #cc8400; }
+    </style>
+</head>
+<body>
+    <div class="calc">
+        <input type="text" id="display" readonly value="0">
+        <div class="buttons">
+            <button onclick="clearDisplay()" class="clear">C</button>
+            <button onclick="backspace()" class="backspace">«</button>
+            <button onclick="append('/')" class="operator">/</button>
+            <button onclick="append('*')" class="operator">*</button>
+            <button onclick="append('7')">7</button>
+            <button onclick="append('8')">8</button>
+            <button onclick="append('9')">9</button>
+            <button onclick="append('-')" class="operator">-</button>
+            <button onclick="append('4')">4</button>
+            <button onclick="append('5')">5</button>
+            <button onclick="append('6')">6</button>
+            <button onclick="append('+')" class="operator">+</button>
+            <button onclick="append('1')">1</button>
+            <button onclick="append('2')">2</button>
+            <button onclick="append('3')">3</button>
+            <button onclick="calculate()" class="equal">=</button>
+            <button onclick="append('0')">0</button>
+            <button onclick="append('.')">.</button>
+            <button onclick="append('00')">00</button>
+            <button style="visibility:hidden;"></button>
+        </div>
+    </div>
+
+    <script>
+        let display = document.getElementById('display');
+        let currentInput = '';
+        let isNewEntry = true;
+
+        function append(value) {
+            if (isNewEntry && value !== '.' && value !== '+' && value !== '-' && value !== '*' && value !== '/') {
+                currentInput = '';
+                isNewEntry = false;
+            }
+            if (currentInput === '0' && value !== '.' && !isNaN(value)) {
+                currentInput = value;
+            } else {
+                currentInput += value;
+            }
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            display.value = currentInput || '0';
+        }
+
+        function clearDisplay() {
+            currentInput = '';
+            isNewEntry = true;
+            updateDisplay();
+        }
+
+        function backspace() {
+            currentInput = currentInput.slice(0, -1);
+            if (currentInput === '') {
+                currentInput = '0';
+                isNewEntry = true;
+            }
+            updateDisplay();
+        }
+
+        function calculate() {
+            try {
+                let result = eval(currentInput);
+                if (!isFinite(result)) {
+                    currentInput = 'خطا';
+                } else {
+                    // محدودیت ۱۵ رقم و دو رقم اعشار
+                    if (Number.isInteger(result)) {
+                        if (result.toString().length > 15) currentInput = 'بزرگتر از حد مجاز';
+                        else currentInput = result.toString();
+                    } else {
+                        let str = result.toFixed(2);
+                        if (str.replace('.','').length > 15) currentInput = 'بزرگتر از حد مجاز';
+                        else currentInput = str;
+                    }
+                }
+            } catch (e) {
+                currentInput = 'خطا';
+            }
+            isNewEntry = true;
+            updateDisplay();
+        }
+    </script>
+</body>
+</html>
